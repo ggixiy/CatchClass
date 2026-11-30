@@ -42,12 +42,13 @@ export interface MeetingFormData {
 }
 
 const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+/**
+ * Генерує пароль заняття криптографічно стійким генератором випадкових чисел.
+ * Алфавіт має 32 символи, тож залишок від ділення байта на його довжину розподілений рівномірно.
+ */
 export function generateMeetingPassword(length = 6): string {
-    let result = ''
-    for (let i = 0; i < length; i++) {
-        result += PASSWORD_ALPHABET[Math.floor(Math.random() * PASSWORD_ALPHABET.length)]
-    }
-    return result
+    const bytes = crypto.getRandomValues(new Uint8Array(length))
+    return Array.from(bytes, (b) => PASSWORD_ALPHABET[b % PASSWORD_ALPHABET.length]).join('')
 }
 
 export function listOccurrences(from: string, to: string) {

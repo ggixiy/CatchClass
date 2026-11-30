@@ -7,3 +7,6 @@ catchclass:
     url: wss://ВАШ-ПРОЄКТ.livekit.cloud
     api-key: ВАШ_API_KEY
     api-secret: ВАШ_API_SECRET
+spring:
+  datasource:
+    password: ПАРОЛЬ_ЛОКАЛЬНОЇ_БАЗИ (той самий, що DB_PASSWORD у .env)
