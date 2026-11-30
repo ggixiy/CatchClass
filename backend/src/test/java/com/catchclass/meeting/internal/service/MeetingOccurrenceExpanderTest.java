@@ -44,7 +44,7 @@ class MeetingOccurrenceExpanderTest {
                 t("2026-03-01T23:30:00Z"), 60, RecurrenceRule.NONE, null,
                 t("2026-03-02T00:00:00Z"), t("2026-03-02T23:00:00Z"));
 
-        assertThat(result).hasSize(1); // закінчується о 00:30, тобто вже всередині вікна
+        assertThat(result).hasSize(1);
     }
 
     @Test
@@ -53,7 +53,7 @@ class MeetingOccurrenceExpanderTest {
                 t("2026-03-02T10:00:00Z"), 90, RecurrenceRule.WEEKLY, null,
                 t("2026-03-02T00:00:00Z"), t("2026-03-23T23:59:59Z"));
 
-        assertThat(result).hasSize(4); // 2, 9, 16 і 23 березня
+        assertThat(result).hasSize(4);
         for (int i = 1; i < result.size(); i++) {
             assertThat(Duration.between(result.get(i - 1).start(), result.get(i).start())).isEqualTo(Duration.ofDays(7));
         }
@@ -76,7 +76,7 @@ class MeetingOccurrenceExpanderTest {
                 t("2026-03-02T10:00:00Z"), 60, RecurrenceRule.WEEKLY, t("2026-03-20T00:00:00Z"),
                 t("2026-03-01T00:00:00Z"), t("2026-12-31T23:59:59Z"));
 
-        assertThat(result).hasSize(3); // 2, 9 і 16 березня; 23-го вже після кінцевої дати
+        assertThat(result).hasSize(3);
     }
 
     @Test
@@ -94,6 +94,6 @@ class MeetingOccurrenceExpanderTest {
                 t("2026-01-01T10:00:00Z"), 60, RecurrenceRule.WEEKLY, null,
                 t("2026-01-01T00:00:00Z"), t("2036-01-01T00:00:00Z"));
 
-        assertThat(result).hasSize(500); // запобіжник від нескінченного циклу
+        assertThat(result).hasSize(500);
     }
 }

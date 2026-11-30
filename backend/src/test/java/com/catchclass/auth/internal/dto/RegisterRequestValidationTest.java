@@ -47,12 +47,12 @@ class RegisterRequestValidationTest {
 
     @Test
     void acceptsPasswordOfMinimumLength() {
-        assertThat(validate("anna@example.com", "Анна", "Passw0r!")).isEmpty(); // рівно 8 символів
+        assertThat(validate("anna@example.com", "Анна", "Passw0r!")).isEmpty();
     }
 
     @Test
     void acceptsPasswordOfMaximumLength() {
-        String password = "A1!" + "a".repeat(69); // рівно 72 символи — межа BCrypt
+        String password = "A1!" + "a".repeat(69);
         assertThat(validate("anna@example.com", "Анна", password)).isEmpty();
     }
 
@@ -63,7 +63,7 @@ class RegisterRequestValidationTest {
 
     @Test
     void rejectsPasswordLongerThanSeventyTwoCharacters() {
-        String password = "A1!" + "a".repeat(70); // 73 символи
+        String password = "A1!" + "a".repeat(70);
         assertThat(hasViolationOn(validate("anna@example.com", "Анна", password), "password")).isTrue();
     }
 

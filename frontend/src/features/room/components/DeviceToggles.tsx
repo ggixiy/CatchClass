@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { CameraIcon, CameraOffIcon, MicIcon, MicOffIcon } from '@/shared/ui/icons'
 import { DeviceSelect } from './DeviceSelect'
@@ -13,22 +14,44 @@ interface DeviceTogglesProps {
     onMicDeviceChange: (deviceId: string) => void
 }
 
-// Кнопки камери й мікрофона для екранів «Перевірка пристроїв» та «Кімната очікування»:
-// обидві в один рядок з іконками (іконка показує поточний стан, підпис — дію),
-// а списки пристроїв (з'являються, лише якщо їх кілька) стоять під ними.
+interface DeviceToggleButtonProps {
+    pressed: boolean
+    onClick: () => void
+    icon: ReactNode
+    label: string
+}
+
+function DeviceToggleButton({ pressed, onClick, icon, label }: DeviceToggleButtonProps) {
+    return (
+        <button type="button" className="device-toggle" aria-pressed={pressed} onClick={onClick}>
+            {icon}
+            {label}
+        </button>
+    )
+}
+
+/**
+ * Кнопки камери й мікрофона для екранів «Перевірка пристроїв» і «Кімната очікування»:
+ * обидві в одному рядку, іконка показує поточний стан, підпис — дію.
+ * Списки пристроїв з'являються під кнопками, лише якщо пристроїв кілька.
+ */
 export function DeviceToggles(props: DeviceTogglesProps) {
     const { t } = useI18n()
     return (
         <>
             <div className="device-buttons">
-                <button type="button" className="device-toggle" aria-pressed={props.camOn} onClick={props.onToggleCam}>
-                    {props.camOn ? <CameraIcon /> : <CameraOffIcon />}
-                    {props.camOn ? t('device.cameraTurnOff') : t('device.cameraOn')}
-                </button>
-                <button type="button" className="device-toggle" aria-pressed={props.micOn} onClick={props.onToggleMic}>
-                    {props.micOn ? <MicIcon /> : <MicOffIcon />}
-                    {props.micOn ? t('device.micTurnOff') : t('device.micOn')}
-                </button>
+                <DeviceToggleButton
+                    pressed={props.camOn}
+                    onClick={props.onToggleCam}
+                    icon={props.camOn ? <CameraIcon /> : <CameraOffIcon />}
+                    label={props.camOn ? t('device.cameraTurnOff') : t('device.cameraOn')}
+                />
+                <DeviceToggleButton
+                    pressed={props.micOn}
+                    onClick={props.onToggleMic}
+                    icon={props.micOn ? <MicIcon /> : <MicOffIcon />}
+                    label={props.micOn ? t('device.micTurnOff') : t('device.micOn')}
+                />
             </div>
             <div className="device-selects">
                 <DeviceSelect kind="videoinput" value={props.camDeviceId} onChange={props.onCamDeviceChange} />

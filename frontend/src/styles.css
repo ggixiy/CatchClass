@@ -1013,7 +1013,6 @@ button.dtp-opt.selected { background: var(--pink-soft); color: var(--pink-strong
 
 .device-row > button { padding: 0.5rem 0.9rem; font-size: 0.9rem; }
 
-/* Кнопки камери й мікрофона — в один рядок, з іконками; списки пристроїв (якщо їх кілька) під ними */
 .device-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .device-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.55rem 0.9rem; font-size: 0.9rem; }
 .device-toggle svg { flex: none; width: 1.1rem; height: 1.1rem; }
@@ -1204,8 +1203,6 @@ button.course-tab.is-active, button.course-tab.is-active:hover:not(:disabled) { 
 /* ---- Профіль у дизайн-системі: картка з банером, аватар, нередагована пошта ---- */
 .app-content > .profile-page {
   width: 100%; max-width: 40rem;
-  /* .app-content — flex-колонка, тож auto по вертикалі центрує картку між шапкою й футером
-     (як і на сторінках входу/реєстрації); padding гарантує мінімальний відступ від них */
   margin: auto;
   padding: clamp(1.5rem, 4vh, 3.5rem) 1.25rem;
 }
