@@ -185,6 +185,17 @@
   background: var(--surface-3);
   color: rgba(255, 255, 255, 0.78);
 }
+/* Заглушка вимкненої камери без фото й банера. Іконка людини світла, тож фон мусить бути
+   темнішим за неї в обох темах: у світлій темі --surface-3 майже білий, і заглушка зливалася
+   з фоном кімнати. Задаємо лише background-color, щоб банер профілю (background-image) працював. */
+.lk-participant-tile .lk-participant-placeholder {
+  background-color: #b3a9c7;
+  color: #fff;
+}
+:root[data-theme='dark'] .lk-participant-tile .lk-participant-placeholder { background-color: var(--surface-3); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .lk-participant-tile .lk-participant-placeholder { background-color: var(--surface-3); }
+}
 /* Підпис учасника лежить поверх відео (яке може бути яскравим), а не на тлі теми, тож колір
    не залежить від теми: завжди світлий текст на темній напівпрозорій підкладці. Раніше текст
    брав колір теми (темний на світлій), а підкладка була 50% чорного — на світлій темі виходив

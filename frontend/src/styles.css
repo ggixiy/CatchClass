@@ -652,13 +652,7 @@ button.btn-primary.schedule-cta {
 button.btn-primary.schedule-cta:hover:not(:disabled) { background: var(--pink); color: #1b1420; border-color: var(--pink); box-shadow: none; }
 
 /* ---------- профіль ---------- */
-.page.page-profile {
-  max-width: 40rem; display: flex; flex-direction: column; gap: 1.75rem;
-  /* на високих екранах картка не липне до шапки: відступ росте разом з висотою вікна */
-  margin: clamp(1.5rem, 7vh, 5rem) auto;
-}
-@media (min-width: 90rem) { .page.page-profile { max-width: 46rem; padding: 3rem 2.75rem; gap: 2rem; } }
-@media (min-width: 120rem) { .page.page-profile { max-width: 50rem; } }
+.page.page-profile { max-width: 40rem; display: flex; flex-direction: column; gap: 1.75rem; }
 .page-profile h1, .page-profile > h1 { margin: 0; }
 .profile-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .page-profile .avatar-row { gap: 1.75rem; }
@@ -1208,7 +1202,20 @@ button.course-tab.is-active, button.course-tab.is-active:hover:not(:disabled) { 
 }
 
 /* ---- Профіль у дизайн-системі: картка з банером, аватар, нередагована пошта ---- */
-.app-content > .profile-page { width: 100%; max-width: 40rem; margin: 1.5rem auto; padding: 0 1.25rem; }
+.app-content > .profile-page {
+  width: 100%; max-width: 40rem;
+  /* .app-content — flex-колонка, тож auto по вертикалі центрує картку між шапкою й футером
+     (як і на сторінках входу/реєстрації); padding гарантує мінімальний відступ від них */
+  margin: auto;
+  padding: clamp(1.5rem, 4vh, 3.5rem) 1.25rem;
+}
+@media (min-width: 90rem) {
+  .app-content > .profile-page { max-width: 48rem; }
+  .profile-card { padding: 0.8rem 0.8rem 2.4rem; }
+  .profile-head { padding: 0 2rem; }
+  .profile-fields { padding: 2.2rem 2rem 0; gap: 1.5rem; }
+}
+@media (min-width: 120rem) { .app-content > .profile-page { max-width: 54rem; } }
 .profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: 34px; padding: 0.6rem 0.6rem 1.6rem; box-shadow: 0 18px 48px -28px rgba(20, 12, 30, 0.35); }
 .profile-banner {
   position: relative; height: 11.5rem; border-radius: 26px; overflow: hidden; background-size: cover; background-position: center;
