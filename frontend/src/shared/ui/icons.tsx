@@ -17,15 +17,23 @@ export function MicIcon({ className }: IconProps) {
     )
 }
 
-export function MicOffIcon({ className }: IconProps) {
+function MicOffShape() {
     return (
-        <Svg className={className} size={14}>
+        <>
             <path d="M9 9v3a3 3 0 0 0 4.6 2.55" />
             <path d="M15 5.5A3 3 0 0 0 9 7v1" />
             <path d="M5 11a7 7 0 0 0 10.3 6.15" />
             <path d="M19 11a7 7 0 0 1-1.1 3.75" />
             <line x1="12" y1="18" x2="12" y2="22" />
             <line x1="3" y1="3" x2="21" y2="21" />
+        </>
+    )
+}
+
+export function MicOffIcon({ className }: IconProps) {
+    return (
+        <Svg className={className} size={14}>
+            <MicOffShape />
         </Svg>
     )
 }
@@ -122,12 +130,7 @@ export function LeaveIcon(props: SizedIconProps) {
 export function MicLockedIcon(props: SizedIconProps) {
     return (
         <Svg {...props}>
-            <path d="M9 9v3a3 3 0 0 0 4.6 2.55" />
-            <path d="M15 5.5A3 3 0 0 0 9 7v1" />
-            <path d="M5 11a7 7 0 0 0 10.3 6.15" />
-            <path d="M19 11a7 7 0 0 1-1.1 3.75" />
-            <line x1="12" y1="18" x2="12" y2="22" />
-            <line x1="3" y1="3" x2="21" y2="21" />
+            <MicOffShape />
         </Svg>
     )
 }

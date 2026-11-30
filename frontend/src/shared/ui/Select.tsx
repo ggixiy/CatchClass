@@ -1,5 +1,6 @@
-import { KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { popoverTop, usePopoverPlacement } from '@/shared/lib/popover'
 
 export interface SelectOption {
     value: string
@@ -39,23 +40,11 @@ export function Select({ value, options, onChange, label, className = '' }: Sele
 
     // Список рендериться поверх сторінки (portal) і позиціонується за полем: його не обрізають
     // батьківські контейнери (модальні вікна, блоки з overflow) і він не змінює висоту сторінки.
-    useLayoutEffect(() => {
-        if (!open) return
-        function place() {
-            const r = triggerRef.current?.getBoundingClientRect()
-            if (!r) return
-            const h = listRef.current?.offsetHeight ?? 0
-            const below = window.innerHeight - r.bottom - 8
-            const top = below >= h || r.top < h ? r.bottom + 6 : r.top - h - 6
-            setPos({ top, left: r.left, width: r.width })
-        }
-        place()
-        window.addEventListener('resize', place)
-        window.addEventListener('scroll', place, true)
-        return () => {
-            window.removeEventListener('resize', place)
-            window.removeEventListener('scroll', place, true)
-        }
+    usePopoverPlacement(open, () => {
+        const r = triggerRef.current?.getBoundingClientRect()
+        if (!r) return
+        const h = listRef.current?.offsetHeight ?? 0
+        setPos({ top: popoverTop(r, h), left: r.left, width: r.width })
     }, [open])
 
     function openList() {

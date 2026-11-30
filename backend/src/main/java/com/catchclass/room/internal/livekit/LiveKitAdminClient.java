@@ -47,14 +47,7 @@ public class LiveKitAdminClient {
             }
             // Спершу забираємо право публікувати мікрофон — інакше людина просто натисне
             // кнопку мікрофона знову, і "мут" нічого б не означав.
-            setMicrophoneAllowed(roomName, participant, false);
-            for (LivekitModels.TrackInfo track : participant.getTracksList()) {
-                if (track.getType() == LivekitModels.TrackType.AUDIO && !track.getMuted()) {
-                    runOrThrow(
-                            client.mutePublishedTrack(roomName, participant.getIdentity(), track.getSid(), true),
-                            "mute_failed", "Не вдалося заглушити учасника");
-                }
-            }
+            revokeMicrophoneAndMute(roomName, participant);
         }
     }
 
@@ -72,16 +65,20 @@ public class LiveKitAdminClient {
             if (participant.getIdentity().equals(excludeIdentity)) {
                 continue;
             }
-            setMicrophoneAllowed(roomName, participant, false);
-            for (LivekitModels.TrackInfo track : participant.getTracksList()) {
-                if (track.getType() == LivekitModels.TrackType.AUDIO && !track.getMuted()) {
-                    runOrThrow(
-                            client.mutePublishedTrack(roomName, participant.getIdentity(), track.getSid(), true),
-                            "mute_failed", "Не вдалося заглушити учасника");
-                }
-            }
+            revokeMicrophoneAndMute(roomName, participant);
         }
         return participants.size();
+    }
+
+    private void revokeMicrophoneAndMute(String roomName, LivekitModels.ParticipantInfo participant) {
+        setMicrophoneAllowed(roomName, participant, false);
+        for (LivekitModels.TrackInfo track : participant.getTracksList()) {
+            if (track.getType() == LivekitModels.TrackType.AUDIO && !track.getMuted()) {
+                runOrThrow(
+                        client.mutePublishedTrack(roomName, participant.getIdentity(), track.getSid(), true),
+                        "mute_failed", "Не вдалося заглушити учасника");
+            }
+        }
     }
 
     /**

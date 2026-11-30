@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { createLocalAudioTrack, createLocalVideoTrack, LocalAudioTrack, LocalVideoTrack } from 'livekit-client'
 import { ApiError } from '@/shared/api/http'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { joinRoom } from '../api/roomApi'
-import { DeviceToggles } from '../components/DeviceToggles'
-import { MicLevelMeter } from '../components/MicLevelMeter'
+import { DevicePreview } from '../components/DevicePreview'
+import { useDevicePreview } from '../hooks/useDevicePreview'
 
 interface PreJoinLocationState {
     publicId: string
@@ -27,15 +26,9 @@ export function PreJoinLobby() {
     const location = useLocation()
     const navigate = useNavigate()
     const state = location.state as PreJoinLocationState | undefined
-    const videoRef = useRef<HTMLVideoElement>(null)
+    const preview = useDevicePreview()
+    const { camOn, micOn, stopPreview } = preview
 
-    const [videoTrack, setVideoTrack] = useState<LocalVideoTrack | null>(null)
-    const [audioTrack, setAudioTrack] = useState<LocalAudioTrack | null>(null)
-    const [camOn, setCamOn] = useState(false)
-    const [micOn, setMicOn] = useState(false)
-    const [camDeviceId, setCamDeviceId] = useState<string>()
-    const [micDeviceId, setMicDeviceId] = useState<string>()
-    const [deviceError, setDeviceError] = useState<string | null>(null)
     const [joinError, setJoinError] = useState<string | null>(null)
     const [joining, setJoining] = useState(false)
 
@@ -45,77 +38,6 @@ export function PreJoinLobby() {
         }
     }, [state, navigate])
 
-    // Зупиняємо пристрої, якщо людина просто закриє/залишить сторінку не приєднавшись.
-    useEffect(() => {
-        return () => {
-            videoTrack?.stop()
-            audioTrack?.stop()
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    // Реальна причина "чорного екрана": toggleCam викликав track.attach(videoRef.current)
-    // одразу після setCamOn(true), але в цей момент <video> ще не змонтовано — у поточному
-    // рендері там був <div className="camera-off-note">, і ref показував на null. Елемент
-    // з'являвся лише НАСТУПНИМ рендером, уже без прив'язаного треку. Прив'язуємо трек тут,
-    // в ефекті, який спрацьовує вже ПІСЛЯ того, як React змонтував <video> для camOn=true.
-    useEffect(() => {
-        if (videoTrack && videoRef.current) {
-            videoTrack.attach(videoRef.current)
-        }
-        return () => {
-            videoTrack?.detach()
-        }
-    }, [videoTrack])
-
-    async function toggleCam() {
-        setDeviceError(null)
-        if (camOn) {
-            videoTrack?.stop()
-            setVideoTrack(null)
-            setCamOn(false)
-            return
-        }
-        try {
-            const track = await createLocalVideoTrack(camDeviceId ? { deviceId: camDeviceId } : undefined)
-            setVideoTrack(track)
-            setCamOn(true)
-        } catch {
-            setDeviceError(t('device.cameraError'))
-        }
-    }
-
-    async function toggleMic() {
-        setDeviceError(null)
-        if (micOn) {
-            audioTrack?.stop()
-            setAudioTrack(null)
-            setMicOn(false)
-            return
-        }
-        try {
-            const track = await createLocalAudioTrack(micDeviceId ? { deviceId: micDeviceId } : undefined)
-            setAudioTrack(track)
-            setMicOn(true)
-        } catch {
-            setDeviceError(t('device.micError'))
-        }
-    }
-
-    async function handleCamDeviceChange(deviceId: string) {
-        setCamDeviceId(deviceId)
-        if (videoTrack) {
-            await videoTrack.restartTrack({ deviceId })
-        }
-    }
-
-    async function handleMicDeviceChange(deviceId: string) {
-        setMicDeviceId(deviceId)
-        if (audioTrack) {
-            await audioTrack.restartTrack({ deviceId })
-        }
-    }
-
     async function handleJoin() {
         if (!state?.publicId) return
         setJoinError(null)
@@ -123,8 +45,7 @@ export function PreJoinLobby() {
         try {
             const result = await joinRoom(state.publicId, state.password)
             // Прев'ю більше не потрібне — або переходимо в кімнату, або чекаємо організатора.
-            videoTrack?.stop()
-            audioTrack?.stop()
+            stopPreview()
             if (result.status === 'ADMITTED') {
                 navigate(`/room/${result.meetingId}`, {
                     state: {
@@ -144,22 +65,9 @@ export function PreJoinLobby() {
     return (
         <main className="page-media">
             <h1>{t('prejoin.title')}</h1>
-            {deviceError && <p className="error">{deviceError}</p>}
+            {preview.deviceError && <p className="error">{preview.deviceError}</p>}
             {joinError && <p className="error">{joinError}</p>}
-            <div className="preview-box">
-                {camOn
-                    ? <video ref={videoRef} autoPlay muted playsInline className="preview-video" />
-                    : <div className="camera-off-note">{t('device.cameraOff')}</div>}
-            </div>
-
-            <DeviceToggles
-                camOn={camOn} micOn={micOn}
-                onToggleCam={toggleCam} onToggleMic={toggleMic}
-                camDeviceId={camDeviceId} micDeviceId={micDeviceId}
-                onCamDeviceChange={handleCamDeviceChange} onMicDeviceChange={handleMicDeviceChange}
-            />
-            {micOn && <MicLevelMeter track={audioTrack} />}
-            {micOn && <p className="hint">{t('device.micHint')}</p>}
+            <DevicePreview preview={preview} />
 
             <p className="hint">{t('prejoin.defaultHint')}</p>
             <div className="form-actions">

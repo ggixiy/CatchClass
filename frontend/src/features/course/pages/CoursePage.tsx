@@ -10,6 +10,7 @@ import { getMyProfile } from '@/features/user'
 import {
     createMeeting, deleteMeeting, listCourseOccurrences, MeetingFormData, MeetingOccurrence,
 } from '@/features/meeting/api/meetingApi'
+import { CourseForm } from '../components/CourseForm'
 import { DeleteOccurrenceDialog } from '@/features/meeting/components/DeleteOccurrenceDialog'
 import { ScheduleMeetingForm } from '@/features/meeting/components/ScheduleMeetingForm'
 import {
@@ -257,20 +258,11 @@ export function CoursePage() {
 
             {showEdit && (
                 <Modal title={t('courses.edit')} onClose={() => setShowEdit(false)}>
-                    <form onSubmit={handleEdit} className="stacked-form">
-                        <label className="field-full">
-                            {t('courses.nameLabel')}
-                            <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} required maxLength={200} />
-                        </label>
-                        <label className="field-full">
-                            {t('courses.descriptionLabel')}
-                            <textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
-                        </label>
-                        <div className="form-actions">
-                            <button type="submit" className="btn-primary">{t('common.save')}</button>
-                            <button type="button" onClick={() => setShowEdit(false)}>{t('common.cancel')}</button>
-                        </div>
-                    </form>
+                    <CourseForm
+                        title={editTitle} description={editDescription}
+                        onTitleChange={setEditTitle} onDescriptionChange={setEditDescription}
+                        onSubmit={handleEdit} onCancel={() => setShowEdit(false)}
+                    />
                 </Modal>
             )}
         </main>

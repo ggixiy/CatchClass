@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 import org.springframework.stereotype.Component;
 
@@ -35,29 +36,25 @@ public class WaitingRoomRegistry {
     }
 
     public Collection<WaitingGuest> listWaiting(UUID meetingId) {
-        Map<UUID, WaitingGuest> guests = byMeeting.get(meetingId);
-        if (guests == null) {
-            return List.of();
-        }
-        return guests.values().stream().filter(g -> g.getStatus() == GuestStatus.WAITING && !g.isAwaitingHost()).toList();
+        return guestsMatching(meetingId, g -> g.getStatus() == GuestStatus.WAITING && !g.isAwaitingHost());
     }
 
     /** Гості, які прийшли до організатора й чекають, поки він приєднається. */
     public Collection<WaitingGuest> listAwaitingHost(UUID meetingId) {
-        Map<UUID, WaitingGuest> guests = byMeeting.get(meetingId);
-        if (guests == null) {
-            return List.of();
-        }
-        return guests.values().stream().filter(WaitingGuest::isAwaitingHost).toList();
+        return guestsMatching(meetingId, WaitingGuest::isAwaitingHost);
     }
 
     /** Усі допущені учасники кімнати — для показу фото інших учасників у зустрічі. */
     public Collection<WaitingGuest> listAdmitted(UUID meetingId) {
+        return guestsMatching(meetingId, g -> g.getStatus() == GuestStatus.ADMITTED);
+    }
+
+    private Collection<WaitingGuest> guestsMatching(UUID meetingId, Predicate<WaitingGuest> filter) {
         Map<UUID, WaitingGuest> guests = byMeeting.get(meetingId);
         if (guests == null) {
             return List.of();
         }
-        return guests.values().stream().filter(g -> g.getStatus() == GuestStatus.ADMITTED).toList();
+        return guests.values().stream().filter(filter).toList();
     }
 
     public void clear(UUID meetingId) {

@@ -1,35 +1,29 @@
-import { FormEvent, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/http'
 import { useI18n } from '@/shared/i18n/I18nContext'
-import { PasswordInput } from '@/shared/ui/PasswordInput'
 import { resetPassword } from '../api/authApi'
+import { AuthForm, PasswordField } from '../components/AuthForm'
 import { AuthLayout } from '../components/AuthLayout'
+import { useAuthSubmit } from '../hooks/useAuthSubmit'
+
+function firstMessage(err: ApiError): string {
+    const fieldError = err.problem.errors && Object.values(err.problem.errors)[0]
+    return fieldError ?? err.message
+}
 
 export function ResetPasswordPage() {
     const { t } = useI18n()
     const [searchParams] = useSearchParams()
     const token = searchParams.get('token') ?? ''
     const navigate = useNavigate()
-
     const [password, setPassword] = useState('')
-    const [error, setError] = useState<string | null>(null)
-
-    async function handleSubmit(e: FormEvent) {
-        e.preventDefault()
-        setError(null)
-        try {
-            await resetPassword(token, password)
-            navigate('/login')
-        } catch (err) {
-            if (err instanceof ApiError) {
-                const fieldError = err.problem.errors && Object.values(err.problem.errors)[0]
-                setError(fieldError ?? err.message)
-            } else {
-                setError(t('auth.reset.error'))
-            }
-        }
-    }
+    const { error, handleSubmit } = useAuthSubmit({
+        action: () => resetPassword(token, password),
+        onSuccess: () => navigate('/login'),
+        fallbackError: t('auth.reset.error'),
+        formatError: firstMessage,
+    })
 
     if (!token) {
         return (
@@ -42,14 +36,9 @@ export function ResetPasswordPage() {
 
     return (
         <AuthLayout visualText={t('auth.visual.reset')} title={t('auth.reset.title')} subtitle={t('auth.reset.hint')}>
-            {error && <p className="error">{error}</p>}
-            <form onSubmit={handleSubmit} className="auth-form">
-                <label className="auth-field">
-                    <span>{t('auth.reset.placeholder')}</span>
-                    <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} required />
-                </label>
-                <button type="submit" className="auth-submit">{t('auth.reset.submit')}</button>
-            </form>
+            <AuthForm error={error} onSubmit={handleSubmit} submitLabel={t('auth.reset.submit')}>
+                <PasswordField label={t('auth.reset.placeholder')} value={password} onChange={(e) => setPassword(e.target.value)} />
+            </AuthForm>
         </AuthLayout>
     )
 }

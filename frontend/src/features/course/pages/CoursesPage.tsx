@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/http'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { Modal } from '@/shared/ui/Modal'
+import { CourseForm } from '../components/CourseForm'
 import { Course, createCourse, joinCourse, listCourses } from '../api/courseApi'
 
 // Список курсів користувача: свої (як викладача) і ті, до яких приєднався за кодом.
@@ -103,20 +104,11 @@ export function CoursesPage() {
 
             {showCreate && (
                 <Modal title={t('courses.create')} onClose={() => setShowCreate(false)}>
-                    <form onSubmit={handleCreate} className="stacked-form">
-                        <label className="field-full">
-                            {t('courses.nameLabel')}
-                            <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
-                        </label>
-                        <label className="field-full">
-                            {t('courses.descriptionLabel')}
-                            <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
-                        </label>
-                        <div className="form-actions">
-                            <button type="submit" className="btn-primary">{t('common.save')}</button>
-                            <button type="button" onClick={() => setShowCreate(false)}>{t('common.cancel')}</button>
-                        </div>
-                    </form>
+                    <CourseForm
+                        title={title} description={description}
+                        onTitleChange={setTitle} onDescriptionChange={setDescription}
+                        onSubmit={handleCreate} onCancel={() => setShowCreate(false)}
+                    />
                 </Modal>
             )}
         </main>

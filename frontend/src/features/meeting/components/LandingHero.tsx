@@ -16,6 +16,20 @@ function Ticks({ count, from, to, className }: { count: number; from: number; to
     )
 }
 
+function Rings({ className = '' }: { className?: string }) {
+    return (
+        <div className={`landing-rings ${className}`.trim()} aria-hidden="true">
+            <span className="ring ring-1" />
+            <span className="ring ring-2" />
+            <span className="ring ring-3" />
+            <svg viewBox="0 0 100 100" className="ring-ticks">
+                <Ticks count={120} from={40.5} to={48.5} className="ticks-a" />
+                <Ticks count={96} from={29.5} to={37.5} className="ticks-b" />
+            </svg>
+        </div>
+    )
+}
+
 // Головна для гостя: один великий градієнт круглої форми з лівого нижнього кута, скляна текстура
 // і поверх усього три концентричні кола з рисками в правому нижньому куті.
 export function LandingHero() {
@@ -33,24 +47,8 @@ export function LandingHero() {
                     </filter>
                     <rect width="100%" height="100%" filter="url(#landing-noise)" />
                 </svg>
-                <div className="landing-rings" aria-hidden="true">
-                    <span className="ring ring-1" />
-                    <span className="ring ring-2" />
-                    <span className="ring ring-3" />
-                    <svg viewBox="0 0 100 100" className="ring-ticks">
-                        <Ticks count={120} from={40.5} to={48.5} className="ticks-a" />
-                        <Ticks count={96} from={29.5} to={37.5} className="ticks-b" />
-                    </svg>
-                </div>
-                <div className="landing-rings landing-rings-tl" aria-hidden="true">
-                    <span className="ring ring-1" />
-                    <span className="ring ring-2" />
-                    <span className="ring ring-3" />
-                    <svg viewBox="0 0 100 100" className="ring-ticks">
-                        <Ticks count={120} from={40.5} to={48.5} className="ticks-a" />
-                        <Ticks count={96} from={29.5} to={37.5} className="ticks-b" />
-                    </svg>
-                </div>
+                <Rings />
+                <Rings className="landing-rings-tl" />
                 <div className="landing-content">
                     <span className="landing-badge">{t('landing.badge')}</span>
                     <h1 className="landing-title">

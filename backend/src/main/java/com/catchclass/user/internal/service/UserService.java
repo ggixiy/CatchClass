@@ -94,32 +94,30 @@ public class UserService implements UserApi {
 
     @Transactional
     public UserProfileResponse updatePhoto(UUID id, MultipartFile file) {
-        if (file.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "empty_file", "Файл порожній");
-        }
-        String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_PHOTO_TYPES.contains(contentType)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "unsupported_file_type",
-                    "Дозволені формати: PNG, JPEG, WEBP");
-        }
-
-        byte[] data;
-        try {
-            data = file.getBytes();
-        } catch (IOException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "file_read_error", "Не вдалося прочитати файл");
-        }
-
+        UploadedImage image = readImage(file);
         photoRepository.findById(id)
                 .ifPresentOrElse(
-                        photo -> photo.replace(contentType, data),
-                        () -> photoRepository.save(new Photo(id, contentType, data)));
+                        photo -> photo.replace(image.contentType(), image.data()),
+                        () -> photoRepository.save(new Photo(id, image.contentType(), image.data())));
 
         return getProfile(id);
     }
 
     @Transactional
     public UserProfileResponse updateBanner(UUID id, MultipartFile file) {
+        UploadedImage image = readImage(file);
+        bannerRepository.findById(id)
+                .ifPresentOrElse(
+                        banner -> banner.replace(image.contentType(), image.data()),
+                        () -> bannerRepository.save(new Banner(id, image.contentType(), image.data())));
+
+        return getProfile(id);
+    }
+
+    private record UploadedImage(String contentType, byte[] data) {
+    }
+
+    private UploadedImage readImage(MultipartFile file) {
         if (file.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "empty_file", "Файл порожній");
         }
@@ -128,20 +126,11 @@ public class UserService implements UserApi {
             throw new ApiException(HttpStatus.BAD_REQUEST, "unsupported_file_type",
                     "Дозволені формати: PNG, JPEG, WEBP");
         }
-
-        byte[] data;
         try {
-            data = file.getBytes();
+            return new UploadedImage(contentType, file.getBytes());
         } catch (IOException e) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "file_read_error", "Не вдалося прочитати файл");
         }
-
-        bannerRepository.findById(id)
-                .ifPresentOrElse(
-                        banner -> banner.replace(contentType, data),
-                        () -> bannerRepository.save(new Banner(id, contentType, data)));
-
-        return getProfile(id);
     }
 
     @Transactional

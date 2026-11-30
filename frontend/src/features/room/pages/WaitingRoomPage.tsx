@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { createLocalAudioTrack, createLocalVideoTrack, LocalAudioTrack, LocalVideoTrack } from 'livekit-client'
 import { ApiError } from '@/shared/api/http'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { getRoomStatus, leaveWaitingRoom, RoomStatus } from '../api/roomApi'
-import { DeviceToggles } from '../components/DeviceToggles'
-import { MicLevelMeter } from '../components/MicLevelMeter'
+import { DevicePreview } from '../components/DevicePreview'
+import { useDevicePreview } from '../hooks/useDevicePreview'
 
 interface WaitingLocationState {
     camOn?: boolean
@@ -18,127 +17,19 @@ export function WaitingRoomPage() {
     const navigate = useNavigate()
     const location = useLocation()
     const initial = (location.state as WaitingLocationState | undefined) ?? {}
-    const videoRef = useRef<HTMLVideoElement>(null)
-    // Коли людина натискає "Скасувати", опитування статусу вже не повинне нікуди переводити —
-    // навіть якщо відповідь від попереднього запиту прийде з запізненням.
+    const preview = useDevicePreview({ initialCamOn: initial.camOn, initialMicOn: initial.micOn })
+    const { camOn, micOn, stopPreview } = preview
     const leavingRef = useRef(false)
 
-    const [videoTrack, setVideoTrack] = useState<LocalVideoTrack | null>(null)
-    const [audioTrack, setAudioTrack] = useState<LocalAudioTrack | null>(null)
-    const [camOn, setCamOn] = useState(false)
-    const [micOn, setMicOn] = useState(false)
-    const [camDeviceId, setCamDeviceId] = useState<string>()
-    const [micDeviceId, setMicDeviceId] = useState<string>()
     const [status, setStatus] = useState<RoomStatus | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [leaving, setLeaving] = useState(false)
     const [ended, setEnded] = useState(false)
 
-    // Кімната очікування — це водночас і місце, де людина налаштовує камеру/мікрофон,
-    // поки чекає на організатора. За замовчуванням пристрої вимкнені; якщо вона вже
-    // вмикала їх на попередньому екрані (PreJoinLobby) — продовжуємо з того самого стану.
-    useEffect(() => {
-        let cancelled = false
-
-        async function setup() {
-            if (initial.camOn) {
-                try {
-                    const track = await createLocalVideoTrack()
-                    if (cancelled) { track.stop(); return }
-                    setVideoTrack(track)
-                    setCamOn(true)
-                } catch {
-                    setError(t('device.cameraError'))
-                }
-            }
-            if (initial.micOn) {
-                try {
-                    const track = await createLocalAudioTrack()
-                    if (cancelled) { track.stop(); return }
-                    setAudioTrack(track)
-                    setMicOn(true)
-                } catch {
-                    setError(t('device.micError'))
-                }
-            }
-        }
-        setup()
-
-        return () => { cancelled = true }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    useEffect(() => {
-        return () => {
-            videoTrack?.stop()
-            audioTrack?.stop()
-        }
-    }, [videoTrack, audioTrack])
-
-    // Той самий фікс, що й у PreJoinLobby: attach() викликаний одразу після setCamOn(true)
-    // влучав у момент, коли <video> ще не змонтовано (попередній рендер мав camera-off-note),
-    // тож videoRef.current був null і трек лишався ніде не прикріпленим. Ефект спрацьовує
-    // вже після монтування <video>.
-    useEffect(() => {
-        if (videoTrack && videoRef.current) {
-            videoTrack.attach(videoRef.current)
-        }
-        return () => {
-            videoTrack?.detach()
-        }
-    }, [videoTrack])
-
-    async function toggleCam() {
-        if (camOn) {
-            videoTrack?.stop()
-            setVideoTrack(null)
-            setCamOn(false)
-            return
-        }
-        try {
-            const track = await createLocalVideoTrack(camDeviceId ? { deviceId: camDeviceId } : undefined)
-            setVideoTrack(track)
-            setCamOn(true)
-        } catch {
-            setError(t('device.cameraError'))
-        }
-    }
-
-    async function toggleMic() {
-        if (micOn) {
-            audioTrack?.stop()
-            setAudioTrack(null)
-            setMicOn(false)
-            return
-        }
-        try {
-            const track = await createLocalAudioTrack(micDeviceId ? { deviceId: micDeviceId } : undefined)
-            setAudioTrack(track)
-            setMicOn(true)
-        } catch {
-            setError(t('device.micError'))
-        }
-    }
-
-    async function handleCamDeviceChange(deviceId: string) {
-        setCamDeviceId(deviceId)
-        if (videoTrack) {
-            await videoTrack.restartTrack({ deviceId })
-        }
-    }
-
-    async function handleMicDeviceChange(deviceId: string) {
-        setMicDeviceId(deviceId)
-        if (audioTrack) {
-            await audioTrack.restartTrack({ deviceId })
-        }
-    }
-
     async function handleCancel() {
         leavingRef.current = true
         setLeaving(true)
-        videoTrack?.stop()
-        audioTrack?.stop()
+        stopPreview()
         if (meetingId) {
             try {
                 await leaveWaitingRoom(meetingId)
@@ -163,17 +54,11 @@ export function WaitingRoomPage() {
                 if (result.status === 'ENDED') {
                     // Організатор завершив зустріч: далі чекати немає сенсу.
                     leavingRef.current = true
-                    videoTrack?.stop()
-                    audioTrack?.stop()
-                    setVideoTrack(null)
-                    setAudioTrack(null)
-                    setCamOn(false)
-                    setMicOn(false)
+                    stopPreview()
                     setError(null)
                     setEnded(true)
                 } else if (result.status === 'ADMITTED') {
-                    videoTrack?.stop()
-                    audioTrack?.stop()
+                    stopPreview()
                     navigate(`/room/${meetingId}`, {
                         state: {
                             accessToken: result.accessToken, serverUrl: result.serverUrl,
@@ -194,10 +79,10 @@ export function WaitingRoomPage() {
             }
         }
 
-        poll()
+        void poll()
         const interval = setInterval(poll, 2000)
         return () => { active = false; clearInterval(interval) }
-    }, [meetingId, navigate, videoTrack, audioTrack, camOn, micOn])
+    }, [meetingId, navigate, stopPreview, camOn, micOn])
 
     if (ended) {
         return (
@@ -217,20 +102,8 @@ export function WaitingRoomPage() {
         <main className="page-media">
             <h1>{waitingForHost ? t('waitingRoom.hostTitle') : t('waitingRoom.title')}</h1>
             {error && <p className="error">{error}</p>}
-            <div className="preview-box">
-                {camOn
-                    ? <video ref={videoRef} autoPlay muted playsInline className="preview-video" />
-                    : <div className="camera-off-note">{t('device.cameraOff')}</div>}
-            </div>
-
-            <DeviceToggles
-                camOn={camOn} micOn={micOn}
-                onToggleCam={toggleCam} onToggleMic={toggleMic}
-                camDeviceId={camDeviceId} micDeviceId={micDeviceId}
-                onCamDeviceChange={handleCamDeviceChange} onMicDeviceChange={handleMicDeviceChange}
-            />
-            {micOn && <MicLevelMeter track={audioTrack} />}
-            {micOn && <p className="hint">{t('device.micHint')}</p>}
+            {preview.deviceError && <p className="error">{preview.deviceError}</p>}
+            <DevicePreview preview={preview} />
 
             <p className="hint">
                 {status?.roomName && <>{t('waitingRoom.meetingLabel')} <strong>{status.roomName}</strong><br /></>}

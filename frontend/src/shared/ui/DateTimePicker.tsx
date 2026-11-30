@@ -1,6 +1,7 @@
-import { KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '@/shared/i18n/I18nContext'
+import { popoverTop, usePopoverPlacement } from '@/shared/lib/popover'
 
 interface Props {
     /** Формат як у datetime-local: YYYY-MM-DDTHH:mm (порожній рядок — не вибрано). */
@@ -48,24 +49,15 @@ export function DateTimePicker({ value, onChange, label, className = '', clearab
 
     // Календар рендериться поверх усієї сторінки (portal) і позиціонується відносно поля,
     // тому не розтягує й не прокручує модальне вікно, у якому стоїть.
-    useLayoutEffect(() => {
-        if (!open) return
-        function place() {
-            const r = triggerRef.current?.getBoundingClientRect()
-            const h = popRef.current?.offsetHeight ?? 0
-            const w = popRef.current?.offsetWidth ?? 0
-            if (!r) return
-            const below = window.innerHeight - r.bottom - 8
-            const top = below >= h || r.top < h ? r.bottom + 6 : r.top - h - 6
-            setPos({ top: Math.max(8, Math.min(top, window.innerHeight - h - 8)), left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) })
-        }
-        place()
-        window.addEventListener('resize', place)
-        window.addEventListener('scroll', place, true)
-        return () => {
-            window.removeEventListener('resize', place)
-            window.removeEventListener('scroll', place, true)
-        }
+    usePopoverPlacement(open, () => {
+        const r = triggerRef.current?.getBoundingClientRect()
+        const h = popRef.current?.offsetHeight ?? 0
+        const w = popRef.current?.offsetWidth ?? 0
+        if (!r) return
+        setPos({
+            top: Math.max(8, Math.min(popoverTop(r, h), window.innerHeight - h - 8)),
+            left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)),
+        })
     }, [open, view])
 
     function emit(next: { y: number; mo: number; d: number; h: number; mi: number }) {
