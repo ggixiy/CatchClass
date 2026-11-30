@@ -4,7 +4,7 @@ import { createLocalAudioTrack, createLocalVideoTrack, LocalAudioTrack, LocalVid
 import { ApiError } from '@/shared/api/http'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { joinRoom } from '../api/roomApi'
-import { DeviceSelect } from '../components/DeviceSelect'
+import { DeviceToggles } from '../components/DeviceToggles'
 import { MicLevelMeter } from '../components/MicLevelMeter'
 
 interface PreJoinLocationState {
@@ -152,14 +152,12 @@ export function PreJoinLobby() {
                     : <div className="camera-off-note">{t('device.cameraOff')}</div>}
             </div>
 
-            <div className="device-row">
-                <button type="button" onClick={toggleCam}>{camOn ? t('device.cameraTurnOff') : t('device.cameraOn')}</button>
-                <DeviceSelect kind="videoinput" value={camDeviceId} onChange={handleCamDeviceChange} />
-            </div>
-            <div className="device-row">
-                <button type="button" onClick={toggleMic}>{micOn ? t('device.micTurnOff') : t('device.micOn')}</button>
-                <DeviceSelect kind="audioinput" value={micDeviceId} onChange={handleMicDeviceChange} />
-            </div>
+            <DeviceToggles
+                camOn={camOn} micOn={micOn}
+                onToggleCam={toggleCam} onToggleMic={toggleMic}
+                camDeviceId={camDeviceId} micDeviceId={micDeviceId}
+                onCamDeviceChange={handleCamDeviceChange} onMicDeviceChange={handleMicDeviceChange}
+            />
             {micOn && <MicLevelMeter track={audioTrack} />}
             {micOn && <p className="hint">{t('device.micHint')}</p>}
 

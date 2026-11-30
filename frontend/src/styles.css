@@ -652,7 +652,13 @@ button.btn-primary.schedule-cta {
 button.btn-primary.schedule-cta:hover:not(:disabled) { background: var(--pink); color: #1b1420; border-color: var(--pink); box-shadow: none; }
 
 /* ---------- профіль ---------- */
-.page.page-profile { max-width: 40rem; display: flex; flex-direction: column; gap: 1.75rem; }
+.page.page-profile {
+  max-width: 40rem; display: flex; flex-direction: column; gap: 1.75rem;
+  /* на високих екранах картка не липне до шапки: відступ росте разом з висотою вікна */
+  margin: clamp(1.5rem, 7vh, 5rem) auto;
+}
+@media (min-width: 90rem) { .page.page-profile { max-width: 46rem; padding: 3rem 2.75rem; gap: 2rem; } }
+@media (min-width: 120rem) { .page.page-profile { max-width: 50rem; } }
 .page-profile h1, .page-profile > h1 { margin: 0; }
 .profile-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .page-profile .avatar-row { gap: 1.75rem; }
@@ -1012,6 +1018,16 @@ button.dtp-opt.selected { background: var(--pink-soft); color: var(--pink-strong
 @media (max-width: 40rem) { .device-row { grid-template-columns: 1fr; } }
 
 .device-row > button { padding: 0.5rem 0.9rem; font-size: 0.9rem; }
+
+/* Кнопки камери й мікрофона — в один рядок, з іконками; списки пристроїв (якщо їх кілька) під ними */
+.device-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.device-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.55rem 0.9rem; font-size: 0.9rem; }
+.device-toggle svg { flex: none; width: 1.1rem; height: 1.1rem; }
+.device-toggle[aria-pressed='true'] { background: var(--pink-soft); color: var(--pink-strong); border-color: var(--pink-strong); }
+.device-selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
+.device-selects:empty { display: none; }
+.device-selects .select-field.device-select { max-width: none; }
+@media (max-width: 26rem) { .device-buttons { grid-template-columns: 1fr; } }
 
 /* ---- Лендінг для гостя ---- */
 :root[data-theme='dark'] .landing-hero {

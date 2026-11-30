@@ -4,7 +4,6 @@ import { isEqualTrackRef, isTrackReference } from '@livekit/components-core'
 import { RoomEvent, Track } from 'livekit-client'
 import {
     ConnectionStateToast,
-    ControlBar,
     FocusLayout,
     FocusLayoutContainer,
     LayoutContextProvider,
@@ -28,6 +27,7 @@ import { ReactionsControl } from './ReactionsControl'
 import { PollControl } from './PollControl'
 import { ScreenShareRequestButton } from './ScreenShareRequestButton'
 import { LeaveButton } from './LeaveButton'
+import { LocalizedControlBar } from './LocalizedControlBar'
 import { RoomSettingsMenu } from './RoomSettingsMenu'
 import { listParticipantPhotos } from '../api/roomApi'
 import { sortByRaisedHand, useHandRaisedAt } from '../hooks/useHandRaisedAt'
@@ -282,7 +282,7 @@ export function RoomStage({ isHost, meetingId, title, publicId, waitingRoomEnabl
                                     <MicLockedIcon /> {t('device.microphone')}
                                 </button>
                             )}
-                            <ControlBar controls={{ chat: false, leave: false }} />
+                            <LocalizedControlBar />
                             {!isHost && meetingId && !screenAllowed && <ScreenShareRequestButton meetingId={meetingId} />}
                             <button
                                 type="button"
