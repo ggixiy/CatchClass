@@ -32,7 +32,7 @@ export function useHostRequests(meetingId: string | undefined, isHost: boolean) 
             }
         }
 
-        poll()
+        void poll()
         const interval = setInterval(poll, POLL_MS)
         return () => { active = false; clearInterval(interval) }
     }, [meetingId, isHost])

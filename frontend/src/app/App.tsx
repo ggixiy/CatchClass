@@ -14,7 +14,7 @@ function AppShell() {
   const onDone = useCallback(() => setFinished(true), [])
 
   useEffect(() => {
-    tryRestoreSession().finally(() => setReady(true))
+    void tryRestoreSession().finally(() => setReady(true))
     const id = window.setTimeout(() => setSplash(true), 250)
     return () => window.clearTimeout(id)
   }, [])

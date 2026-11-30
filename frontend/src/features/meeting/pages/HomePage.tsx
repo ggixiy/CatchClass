@@ -308,7 +308,7 @@ function HomeDashboard() {
                     <MeetingDetailsModal
                         meeting={detailsMeeting}
                         instant={detailsMeeting.id === instantId}
-                        onJoin={() => { setDetailsMeeting(null); setInstantId(null); startJoin(detailsMeeting.publicId, detailsMeeting.password ?? '') }}
+                        onJoin={() => { setDetailsMeeting(null); setInstantId(null); void startJoin(detailsMeeting.publicId, detailsMeeting.password ?? '') }}
                         onEdit={() => { setEditingMeeting(detailsMeeting); setDetailsMeeting(null) }}
                         onDelete={handleDelete}
                     />
