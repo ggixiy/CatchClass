@@ -1,6 +1,6 @@
 # DOMAIN береться зі змінної середовища; для домену Caddy сам отримує й оновлює HTTPS-сертифікат
 {$DOMAIN} {
-	encode gzip
+	encode zstd gzip
 
 	handle /api/* {
 		reverse_proxy backend:8080
