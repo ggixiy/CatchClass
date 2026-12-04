@@ -62,6 +62,10 @@ export function kickParticipant(meetingId: string, targetUserId: string) {
     return http<void>(`/rooms/${meetingId}/kick/${targetUserId}`, { method: 'POST' })
 }
 
+export function getMuteAllStatus(meetingId: string) {
+    return http<{ active: boolean }>(`/rooms/${meetingId}/mute-all`)
+}
+
 export function muteAll(meetingId: string) {
     return http<void>(`/rooms/${meetingId}/mute-all`, { method: 'POST' })
 }

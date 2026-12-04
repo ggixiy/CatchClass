@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.catchclass.room.internal.dto.AdmitAllResponse;
 import com.catchclass.room.internal.dto.JoinRoomRequest;
 import com.catchclass.room.internal.dto.MeetingCheckResponse;
+import com.catchclass.room.internal.dto.MuteAllStatusResponse;
 import com.catchclass.room.internal.dto.InviteResponse;
 import com.catchclass.room.internal.dto.ParticipantPhotoResponse;
 import com.catchclass.room.internal.dto.RoomStatusResponse;
@@ -119,6 +120,11 @@ class RoomController {
     @PostMapping("/{meetingId}/presence/leave")
     void presenceLeave(@PathVariable UUID meetingId) {
         roomService.presenceLeave(meetingId, CurrentUser.require().id());
+    }
+
+    @GetMapping("/{meetingId}/mute-all")
+    MuteAllStatusResponse muteAllStatus(@PathVariable UUID meetingId) {
+        return roomService.muteAllStatus(meetingId, CurrentUser.require().id());
     }
 
     @PostMapping("/{meetingId}/mute-all")

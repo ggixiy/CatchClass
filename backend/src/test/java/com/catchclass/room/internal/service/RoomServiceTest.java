@@ -191,6 +191,27 @@ class RoomServiceTest {
     }
 
     @Test
+    void muteAllStatusFollowsHostToggle() {
+        meetingWithWaitingRoom(false);
+        assertThat(service.muteAllStatus(meetingId, HOST).active()).isFalse();
+
+        service.muteAll(meetingId, HOST);
+        assertThat(service.muteAllStatus(meetingId, HOST).active()).isTrue();
+
+        service.unmuteAll(meetingId, HOST);
+        assertThat(service.muteAllStatus(meetingId, HOST).active()).isFalse();
+        verify(adminClient).unmuteAllAudio(PUBLIC_ID, HOST.toString());
+    }
+
+    @Test
+    void muteAllStatusIsHiddenFromGuests() {
+        meetingWithWaitingRoom(false);
+
+        assertThatThrownBy(() -> service.muteAllStatus(meetingId, GUEST))
+                .satisfies(e -> assertApiError(e, HttpStatus.FORBIDDEN, "not_meeting_host"));
+    }
+
+    @Test
     void endedMeetingIsReportedToWaitingGuests() {
         meetingWithWaitingRoom(true);
         join(HOST);

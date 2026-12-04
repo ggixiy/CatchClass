@@ -28,6 +28,7 @@ import com.catchclass.room.internal.repository.AttendanceSessionRepository;
 import com.catchclass.room.internal.dto.AdmitAllResponse;
 import com.catchclass.room.internal.dto.InviteResponse;
 import com.catchclass.room.internal.dto.MeetingCheckResponse;
+import com.catchclass.room.internal.dto.MuteAllStatusResponse;
 import com.catchclass.room.internal.dto.ParticipantPhotoResponse;
 import com.catchclass.room.internal.dto.RoomStatusResponse;
 import com.catchclass.room.internal.dto.ScreenShareRequestResponse;
@@ -338,6 +339,12 @@ public class RoomService implements RoomApi {
                 // Тимчасова помилка LiveKit не повинна зупиняти таймер — спробуємо на наступному тіку.
             }
         }
+    }
+
+    /** Стан режиму «Заглушити всіх» для кнопки-перемикача організатора, зокрема після перезавантаження сторінки. */
+    public MuteAllStatusResponse muteAllStatus(UUID meetingId, UUID currentUserId) {
+        assertHost(meetingId, currentUserId);
+        return new MuteAllStatusResponse(mutedMeetings.contains(meetingId));
     }
 
     public void unmuteAll(UUID meetingId, UUID currentUserId) {

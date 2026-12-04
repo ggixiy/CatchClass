@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Participant } from 'livekit-client'
 import { useLocalParticipant, useParticipants } from '@livekit/components-react'
 import { useI18n } from '@/shared/i18n/I18nContext'
 import { CameraIcon, CameraOffIcon, HandIcon, MicIcon, MicOffIcon } from '@/shared/ui/icons'
-import { kickParticipant, muteAll, unmuteAll } from '../api/roomApi'
+import { getMuteAllStatus, kickParticipant, muteAll, unmuteAll } from '../api/roomApi'
 import { sortByRaisedHand, useHandRaisedAt } from '../hooks/useHandRaisedAt'
 import type { HostRequests } from '../hooks/useHostRequests'
 
@@ -55,8 +55,21 @@ export function ParticipantsPanel({ meetingId, isHost, requests, open, onClose }
     const { localParticipant } = useLocalParticipant()
     const handRaisedAt = useHandRaisedAt()
     const [kickingId, setKickingId] = useState<string | null>(null)
-    const [mutingAll, setMutingAll] = useState(false)
-    const [unmutingAll, setUnmutingAll] = useState(false)
+    const [allMuted, setAllMuted] = useState(false)
+    const [togglingMute, setTogglingMute] = useState(false)
+
+    useEffect(() => {
+        if (!isHost) return
+        let cancelled = false
+        void getMuteAllStatus(meetingId)
+            .then((status) => {
+                if (!cancelled) setAllMuted(status.active)
+            })
+            .catch(() => undefined)
+        return () => {
+            cancelled = true
+        }
+    }, [isHost, meetingId])
 
     const ordered = useMemo(
         () => sortByRaisedHand(participants, (p) => p.identity, handRaisedAt),
@@ -72,21 +85,18 @@ export function ParticipantsPanel({ meetingId, isHost, requests, open, onClose }
         }
     }
 
-    async function handleMuteAll() {
-        setMutingAll(true)
+    async function handleToggleMuteAll() {
+        setTogglingMute(true)
         try {
-            await muteAll(meetingId)
+            if (allMuted) {
+                await unmuteAll(meetingId)
+                setAllMuted(false)
+            } else {
+                await muteAll(meetingId)
+                setAllMuted(true)
+            }
         } finally {
-            setMutingAll(false)
-        }
-    }
-
-    async function handleUnmuteAll() {
-        setUnmutingAll(true)
-        try {
-            await unmuteAll(meetingId)
-        } finally {
-            setUnmutingAll(false)
+            setTogglingMute(false)
         }
     }
 
@@ -157,11 +167,14 @@ export function ParticipantsPanel({ meetingId, isHost, requests, open, onClose }
                         <h4>{t('room.inRoom', { count: participants.length })}</h4>
                         {isHost && (
                             <div className="form-actions">
-                                <button type="button" disabled={mutingAll} onClick={handleMuteAll}>
-                                    {t('room.muteAll')}
-                                </button>
-                                <button type="button" disabled={unmutingAll} onClick={handleUnmuteAll}>
-                                    {t('room.unmuteAll')}
+                                <button
+                                    type="button"
+                                    className={allMuted ? 'btn-primary' : undefined}
+                                    aria-pressed={allMuted}
+                                    disabled={togglingMute}
+                                    onClick={() => void handleToggleMuteAll()}
+                                >
+                                    {allMuted ? t('room.unmuteAll') : t('room.muteAll')}
                                 </button>
                             </div>
                         )}
