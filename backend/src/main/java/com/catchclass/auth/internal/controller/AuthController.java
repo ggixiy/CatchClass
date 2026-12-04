@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Duration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -29,10 +30,13 @@ class AuthController {
 
     private final AuthService authService;
     private final AttemptLimiter limiter;
+    private final boolean secureCookie;
 
-    AuthController(AuthService authService, AttemptLimiter limiter) {
+    AuthController(AuthService authService, AttemptLimiter limiter,
+                   @Value("${catchclass.auth.secure-cookie:true}") boolean secureCookie) {
         this.authService = authService;
         this.limiter = limiter;
+        this.secureCookie = secureCookie;
     }
 
     @PostMapping("/register")
@@ -68,14 +72,14 @@ class AuthController {
             authService.logout(refreshToken);
         }
         ResponseCookie cleared = ResponseCookie.from(REFRESH_COOKIE, "")
-                .httpOnly(true).path("/api/auth").maxAge(0).build();
+                .httpOnly(true).secure(secureCookie).sameSite("Lax").path("/api/auth").maxAge(0).build();
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cleared.toString()).build();
     }
 
     private ResponseEntity<TokenResponse> withRefreshCookie(TokenPair tokens, HttpStatus status) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, tokens.refreshToken())
                 .httpOnly(true)                 // JS не бачить цю куку взагалі
-                .secure(false)                  // TODO(крок деплою): true, коли буде HTTPS
+                .secure(secureCookie)
                 .sameSite("Lax")
                 .path("/api/auth")              // кука летить лише на /api/auth/*, нікуди більше
                 .maxAge(tokens.refreshTokenTtlSeconds())

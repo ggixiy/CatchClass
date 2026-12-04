@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    password: test
+
+catchclass:
+  auth:
+    jwt-secret: test-only-jwt-secret-for-automated-tests-0123456789
+  livekit:
+    url: wss://test.livekit.invalid
+    api-key: test-api-key
+    api-secret: test-api-secret-for-automated-tests-0123456789

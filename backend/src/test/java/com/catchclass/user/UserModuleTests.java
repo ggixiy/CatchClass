@@ -1,58 +1,45 @@
 package com.catchclass.user;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
 
-import com.jayway.jsonpath.JsonPath;
+import com.catchclass.integration.IntegrationTestSupport;
 
-import com.catchclass.TestcontainersConfiguration;
-
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
-class UserModuleTests {
-
-    @Autowired
-    private MockMvc mockMvc;
+/** Інтеграційні тести модуля користувачів: перегляд і зміна профілю. */
+class UserModuleTests extends IntegrationTestSupport {
 
     @Test
-    void createsAndFetchesProfile() throws Exception {
-        String createBody = """
-                {"email":"anna@example.com","displayName":"Анна Хижняк"}
-                """;
+    void registeredUserCanReadProfile() throws Exception {
+        String email = uniqueEmail("profile");
+        String token = register(email, "Анна");
 
-        String response = mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(createBody))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email").value("anna@example.com"))
-                .andReturn().getResponse().getContentAsString();
-
-        String id = JsonPath.read(response, "$.id");
-
-        mockMvc.perform(get("/api/users/{id}", id))
+        mockMvc.perform(authorized(get("/api/users/me"), token))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.displayName").value("Анна"));
+    }
+
+    @Test
+    void userCanChangeDisplayName() throws Exception {
+        String token = register(uniqueEmail("rename"), "Анна");
+
+        mockMvc.perform(authorized(json(put("/api/users/me"), "{\"displayName\":\"Анна Хижняк\"}"), token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.displayName").value("Анна Хижняк"));
+
+        mockMvc.perform(authorized(get("/api/users/me"), token))
                 .andExpect(jsonPath("$.displayName").value("Анна Хижняк"));
     }
 
     @Test
-    void rejectsDuplicateEmail() throws Exception {
-        String body = """
-                {"email":"dup@example.com","displayName":"Тест"}
-                """;
-        mockMvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isCreated());
-        mockMvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isConflict());
+    void blankDisplayNameIsRejected() throws Exception {
+        String token = register(uniqueEmail("blank"), "Анна");
+
+        mockMvc.perform(authorized(json(put("/api/users/me"), "{\"displayName\":\" \"}"), token))
+                .andExpect(status().isBadRequest());
     }
 }
